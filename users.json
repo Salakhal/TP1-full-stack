@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "nom": "Mohammed",
+    "prenom": "Kamal",
+    "age": 32
+  },
+  {
+    "id": 2,
+    "nom": "Alali",
+    "prenom": "Aya",
+    "age": 28
+  },
+  {
+    "id": 3,
+    "nom": "Rami",
+    "prenom": "Kamali",
+    "age": 45
+  },
+  {
+    "prenom": "salma",
+    "nom": "lakhal",
+    "age": 22,
+    "id": 4
+  },
+  {
+    "prenom": "amal",
+    "nom": "rachidi",
+    "age": 21,
+    "id": 5
+  },
+  {
+    "prenom": "aliya",
+    "nom": " lakhal",
+    "age": 22,
+    "id": 6
+  },
+  {
+    "prenom": "Isa",
+    "nom": "Laouy",
+    "age": 32,
+    "id": 7
+  }
+]

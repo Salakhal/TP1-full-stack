@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js User Manager</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #10b981;
+            --bg: #f3f4f6;
+            --text: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h2 { margin-top: 0; color: var(--primary); }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn-add { background-color: var(--primary); color: white; }
+        .btn-load { background-color: var(--secondary); color: white; margin-bottom: 15px; }
+        button:active { transform: scale(0.98); }
+        button:hover { opacity: 0.9; }
+
+        .user-item {
+            background: #fff;
+            padding: 15px;
+            border-left: 5px solid var(--primary);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .user-info b { color: var(--primary); }
+        .badge { background: #e0e7ff; color: var(--primary); padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+
+        #message {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>👥 Gestionnaire d'Utilisateurs</h1>
+        <p>Backend Node.js & Express</p>
+    </header>
+
+    <div id="message"></div>
+
+    <div class="card">
+        <h2>Ajouter un membre</h2>
+        <form id="userForm">
+            <div class="form-group">
+                <input type="text" id="prenom" placeholder="Prénom" required>
+            </div>
+            <div class="form-group">
+                <input type="text" id="nom" placeholder="Nom de famille" required>
+            </div>
+            <div class="form-group">
+                <input type="number" id="age" placeholder="Âge" required>
+            </div>
+            <button type="submit" class="btn-add">Enregistrer l'utilisateur</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Liste des membres</h2>
+        <button id="btnLoad" class="btn-load">🔄 Actualiser la liste</button>
+        <div id="usersContainer">
+            <p style="text-align:center; color:#6b7280;">Cliquez sur actualiser pour voir les données.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const userForm = document.getElementById('userForm');
+    const btnLoad = document.getElementById('btnLoad');
+    const usersContainer = document.getElementById('usersContainer');
+    const messageBox = document.getElementById('message');
+
+    // Fonction pour afficher un message temporaire
+    function showMsg(text, type = 'success') {
+        messageBox.textContent = text;
+        messageBox.style.display = 'block';
+        messageBox.style.backgroundColor = type === 'success' ? '#d1fae5' : '#fee2e2';
+        messageBox.style.color = type === 'success' ? '#065f46' : '#991b1b';
+        setTimeout(() => messageBox.style.display = 'none', 3000);
+    }
+
+    // CHARGER LES UTILISATEURS
+    async function loadUsers() {
+        try {
+            const res = await fetch('/api/users');
+            const users = await res.json();
+            
+            usersContainer.innerHTML = '';
+            
+            if (users.length === 0) {
+                usersContainer.innerHTML = '<p>Aucun utilisateur trouvé.</p>';
+                return;
+            }
+
+            users.forEach(user => {
+                const div = document.createElement('div');
+                div.className = 'user-item';
+                div.innerHTML = `
+                    <div class="user-info">
+                        <b>${user.prenom} ${user.nom.toUpperCase()}</b>
+                        <br><small>${user.age} ans</small>
+                    </div>
+                    <span class="badge">ID: ${user.id}</span>
+                `;
+                usersContainer.appendChild(div);
+            });
+        } catch (err) {
+            showMsg("Erreur lors du chargement", "error");
+        }
+    }
+
+    // AJOUTER UN UTILISATEUR
+    userForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const userData = {
+            prenom: document.getElementById('prenom').value,
+            nom: document.getElementById('nom').value,
+            age: parseInt(document.getElementById('age').value)
+        };
+
+        try {
+            const res = await fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData)
+            });
+
+            if (res.ok) {
+                showMsg("Utilisateur ajouté avec succès !");
+                userForm.reset();
+                loadUsers(); // Recharger la liste automatiquement
+            } else {
+                showMsg("Erreur lors de l'ajout", "error");
+            }
+        } catch (err) {
+            showMsg("Serveur hors ligne", "error");
+        }
+    });
+
+    btnLoad.addEventListener('click', loadUsers);
+</script>
+
+</body>
+</html>
